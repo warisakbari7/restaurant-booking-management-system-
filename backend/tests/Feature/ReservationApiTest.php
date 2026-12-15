@@ -8,7 +8,7 @@ use Tests\TestCase;
 use App\Models\User;
 use App\Models\Reservation;
 use App\Models\RestaurantTable;
-use Illuminate\Support\Carbon;
+use Illuminate\Support\Str;
 
 class ReservationApiTest extends TestCase
 {
@@ -19,7 +19,7 @@ class ReservationApiTest extends TestCase
      */
     public function test_unauthenticated_user_cannot_create_reservation(): void
     {
-        $dateTime = Carbon::now()->addDays(1);
+        $dateTime = now()->addDays(1);
         $response = $this->postJson('/api/reservations', 
         [
             'reservation_date' => $dateTime->toDateString(),
@@ -36,7 +36,7 @@ class ReservationApiTest extends TestCase
     {
             $user = User::factory()->create();
             Sanctum::actingAs($user);
-            $dateTime = Carbon::now()->addDays(1);
+            $dateTime = now()->addDays(1);
             $response = $this->postJson('/api/reservations',
             [
             'reservation_date' => $dateTime->toDateString(),
@@ -63,7 +63,7 @@ class ReservationApiTest extends TestCase
     {
         $user = User::factory()->create();
         Sanctum::actingAs($user);
-        $dateTime = Carbon::now()->addDays(1);
+        $dateTime = now()->addDays(1);
         $response = $this->postJson('/api/reservations',
         [
             'reservation_date' => $dateTime->toDateString(),
@@ -105,7 +105,7 @@ class ReservationApiTest extends TestCase
         $user1 = User::factory()->create();
         $user2 = User::factory()->create();
         Sanctum::actingAs($user1);
-        $dateTime = Carbon::now()->addDays(1);
+        $dateTime = now()->addDays(1);
 
         $response1 = $this->postJson('/api/reservations',
         [
@@ -136,7 +136,7 @@ class ReservationApiTest extends TestCase
     {
         $user = User::factory()->create();
         Sanctum::actingAs($user);
-        $dateTime = Carbon::now()->addDays(1);
+        $dateTime = now()->addDays(1);
         $response1 = $this->postJson('/api/reservations',
         [
             'reservation_date' => $dateTime->toDateString(),
@@ -207,7 +207,7 @@ class ReservationApiTest extends TestCase
     {
         $user = User::factory()->create();
         Sanctum::actingAs($user);
-        $dateTime = Carbon::now()->addDays(1);
+        $dateTime = now()->addDays(1);
         $response = $this->postJson('/api/reservations',
         [
             'reservation_date' => $dateTime->toDateString(),
@@ -259,7 +259,7 @@ class ReservationApiTest extends TestCase
     public function test_reservation_cannot_be_modified_after_the_deadline_time() : void
     {
         $user = User::factory()->create();
-        $dateTime = Carbon::now()->subHours(3);
+        $dateTime = now()->subHours(3);
         $reservation = Reservation::factory()->create(
             [
                 'user_id' => $user->id,
@@ -284,7 +284,7 @@ class ReservationApiTest extends TestCase
     {
         $user = User::factory()->create();
         Sanctum::actingAs($user);
-        $dateTime = Carbon::now()->addDays(1);
+        $dateTime = now()->addDays(1);
         $response = $this->postJson('/api/reservations',
         [
             'reservation_date' => $dateTime->toDateString(),
@@ -307,7 +307,7 @@ class ReservationApiTest extends TestCase
     {
         $user = User::factory()->create();
         Sanctum::actingAs($user);
-        $dateTime = Carbon::now()->subDays(1);
+        $dateTime = now()->subDays(1);
         $reservation = Reservation::factory()->create(
             [
                 'user_id' => $user->id,
@@ -329,7 +329,7 @@ class ReservationApiTest extends TestCase
     {
         $user1 = User::factory()->create();
         $user2 = User::factory()->create();
-        $dateTime = Carbon::now()->addDays(1);
+        $dateTime = now()->addDays(1);
         $reservation = Reservation::factory()->create(
         [  
             'user_id' => $user1->id,
@@ -352,7 +352,7 @@ class ReservationApiTest extends TestCase
     public function test_unauthenticated_user_cannot_cancel_reservations() : void
     {
         $user = User::factory()->create();
-        $dateTime = Carbon::now()->addDays(1);
+        $dateTime = now()->addDays(1);
         $reservation = Reservation::factory()->create(
             [
                 'user_id' => $user->id,
@@ -378,7 +378,7 @@ class ReservationApiTest extends TestCase
 
     public function test_authenticated_user_sees_only_their_reservation() : void
     {
-        $dateTime = Carbon::now()->addDays(1);
+        $dateTime = now()->addDays(1);
         $user1 = User::factory()->create();
         $user2 = User::factory()->create();
         $reservation1 = Reservation::factory()->create(
@@ -416,7 +416,7 @@ class ReservationApiTest extends TestCase
     public function test_unauthenticated_user_cannot_list_reservations() : void
     {
         $user = User::factory()->create();
-        $dateTime = Carbon::now()->addDays(1);
+        $dateTime = now()->addDays(1);
         Reservation::factory()->create(
             [
                 'user_id' => $user->id,
@@ -432,7 +432,7 @@ class ReservationApiTest extends TestCase
     public function test_user_can_view_thier_reservaton_details() : void
     {
         $user = User::factory()->create();
-        $dateTime = Carbon::now()->addDays(1);
+        $dateTime = now()->addDays(1);
         Sanctum::actingAs($user);
         $reservation = Reservation::factory()->create(
             [
@@ -459,7 +459,7 @@ class ReservationApiTest extends TestCase
     {
         $user1 = User::factory()->create();
         $user2 = User::factory()->create();
-        $dateTime = Carbon::now()->addDays(1);
+        $dateTime = now()->addDays(1);
         $reservation1 = Reservation::factory()->create(
             [
                 'user_id' => $user1->id,
@@ -477,7 +477,7 @@ class ReservationApiTest extends TestCase
     public function test_unauthenticated_user_cannot_view_details_of_reservation() : void
     {
         $user = User::factory()->create();
-        $dateTime = Carbon::now()->addDay();
+        $dateTime = now()->addDay();
         $reservation = Reservation::factory()->create(
             [
                 'user_id' => $user->id,
@@ -502,7 +502,7 @@ class ReservationApiTest extends TestCase
                 'status' => 'Out of Service'
             ]
         );
-        $dateTime = Carbon::now()->addDay();
+        $dateTime = now()->addDay();
         $user = User::factory()->create();
         Sanctum::actingAS($user);
         $reservationCount = Reservation::count();
@@ -527,7 +527,7 @@ class ReservationApiTest extends TestCase
     {
         $user = User::factory()->create();
         Sanctum::actingAs($user);
-        $dateTime = Carbon::now()->addDay();
+        $dateTime = now()->addDay();
         $reservationCount = Reservation::count();
         $response = $this->postJson('/api/reservations',
         [
@@ -543,7 +543,7 @@ class ReservationApiTest extends TestCase
     {
         $user = User::factory()->create();
         Sanctum::actingAs($user);
-        $dateTime = Carbon::now()->addDay();
+        $dateTime = now()->addDay();
         $reservationCount = Reservation::count();
         $response = $this->postJson('/api/reservations',
         [
@@ -559,7 +559,7 @@ class ReservationApiTest extends TestCase
     public function test_a_reservation_cannot_be_created_with_invalid_date() : void
     {
         $user = User::factory()->create();
-        $dateTime = Carbon::now()->subDay();
+        $dateTime = now()->subDay();
         Sanctum::actingAs($user);
         $reservationCount = Reservation::count();
         $response = $this->postJson('/api/reservations',
@@ -575,7 +575,7 @@ class ReservationApiTest extends TestCase
     public function test_a_reservation_creation_will_be_rejected_with_requested_time_in_past() : void
     {
         $user = User::factory()->create();
-        $dateTime = Carbon::now()->subHour();
+        $dateTime = now()->subHour();
         Sanctum::actingAs($user);
         $reservationCount = Reservation::count();
         $response = $this->postJson('/api/reservations',
@@ -957,4 +957,243 @@ class ReservationApiTest extends TestCase
             'special_requests' => null
         ]);
     }
+
+    public function test_special_requests_cannot_be_more_than_1000_characters() : void
+    {
+        $user = User::factory()->create();
+        Sanctum::actingAs($user);
+        $dateTime = now()->addDay();
+
+        $response = $this->postJson('/api/reservations',
+        [
+            'reservation_date' => $dateTime->toDateString(),
+            'reservation_time' => $dateTime->format('H:i:s'),
+            'guest_count' => 3,
+            'special_requests' => Str::random(1001)
+        ]);
+        $response->assertUnprocessable();
+        $this->assertDatabaseCount('reservations', 0);
+    }
+
+    public function test_special_requests_can_only_be_assigned_string() : void
+    {
+        $user = User::factory()->create();
+        Sanctum::actingAs($user);
+        $dateTime = now()->addDay();
+        $response = $this->postJson('/api/reservations',
+        [
+            'reservation_date' => $dateTime->toDateString(),
+            'reservation_time' => $dateTime->format('H:i:s'),
+            'guest_count' => 4,
+            'special_requests' => ['apple','orange'],
+        ]);
+        $response->assertUnprocessable();
+
+        $this->assertDatabaseCount('reservations', 0);
+    }
+
+    public function test_reservation_with_invalid_data_type_for_guest_count() : void
+    {
+        $user = User::factory()->create();
+        Sanctum::actingAs($user);
+        $dateTime = now()->addDay();
+        $response = $this->postJson('/api/reservations',
+        [
+            'reservation_date' => $dateTime->toDateString(),
+            'reservation_time' => $dateTime->format('H:i:s'),
+            'guest_count' => 'four',
+        ]);
+        $response->assertUnprocessable();
+        $this->assertDatabaseCount('reservations', 0);
+    }
+
+    public function test_reservation_with_invalid_data_type_for_reservation_date() : void
+    {
+        $user = User::factory()->create();
+        Sanctum::actingAs($user);
+        $dateTime = now()->addDay();
+        $response = $this->postJson('/api/reservations',
+        [
+            'reservation_date' => 'tomorrow',
+            'reservation_time' => $dateTime->format('H:i:s'),
+            'guest_count' => 3,
+        ]);
+        $response->assertUnprocessable();
+        $this->assertDatabaseCount('reservations', 0);
+    }
+
+    public function test_reservation_with_invalid_data_type_for_reservation_time() : void
+    {
+        $user = User::factory()->create();
+        Sanctum::actingAs($user);
+        $dateTime = now()->addDay();
+        $response = $this->postJson('/api/reservations',
+        [
+            'reservation_date' => $dateTime->toDateString(),
+            'reservation_time' => '25:01:00',
+            'guest_count' => 3,
+        ]);
+        $response->assertUnprocessable();
+        $this->assertDatabaseCount('reservations', 0);
+    }
+
+    public function test_reservation_paginations() : void
+    {
+        $user = User::factory()->create();
+        Sanctum::actingAs($user);
+        Reservation::factory()
+        ->count(12)
+        ->for($user)
+        ->sequence(fn ($sequence) => [
+            'reservation_date' => now()->addDays($sequence->index + 1),
+        ])
+        ->create();
+
+        $response = $this->get('/reservations');
+        $response = $this->getJson('/api/reservations');
+        $response->assertOk();
+        $response->assertJsonStructure(
+            [
+                'reservations' => [
+                'current_page','last_page','per_page','total','data'
+                ]
+            ]
+        );
+
+        $response->assertJsonPath('reservations.current_page', 1);
+        $response->assertJsonPath('reservations.last_page', 2);
+        $response->assertJsonPath('reservations.per_page', 10);
+        $response->assertJsonPath('reservations.total', 12);
+    }
+
+    public function test_reservation_paginations_requesting_second_page() : void
+    {
+        $user = User::factory()->create();
+        Sanctum::actingAs($user);
+        Reservation::factory()->count(12)
+        ->for($user)
+        ->sequence(fn ($sequence) => 
+        [
+            'reservation_date' => now()->addDays($sequence->index + 1)
+        ])->create();
+        
+        $response = $this->getJson("/api/reservations?page=2");
+        $response->assertOk();
+        $response->assertJsonStructure(
+            [
+                'reservations' => [
+                'current_page','last_page','per_page','total','data'
+                ]
+            ]
+        );
+
+        $response->assertJsonPath('reservations.current_page', 2);
+        $response->assertJsonPath('reservations.last_page', 2);
+        $response->assertJsonPath('reservations.per_page', 10);
+        $response->assertJsonPath('reservations.total', 12);
+    }
+
+    public function test_requesting_invalid_reservation_paginate_page() : void
+    {
+        $user = User::factory()->create();
+        Sanctum::actingAs($user);
+        Reservation::factory()->count(12)
+        ->for($user)
+        ->sequence(fn ($seq)=>
+        [
+            'reservation_date' => now()->addDays($seq->index +1)
+        ])->create();
+
+        $response = $this->getJson('/api/reservations?page=99');
+        $response->assertOk();
+        $response->assertJsonPath('reservations.current_page', 99);
+        $response->assertJsonPath('reservations.total', 12);
+        $response->assertJsonPath('reservations.last_page',2);
+        $this->assertCount(0,$response->json('reservations.data'));
+
+    }
+
+    public function test_pagination_with_zero_reservation() : void
+    {
+        $user = User::factory()->create();
+        Sanctum::actingAs($user);
+        $response = $this->getJson('api/reservations');
+        $response->assertOk();
+        $response->assertJsonPath('reservations.current_page', 1);
+        $response->assertJsonPath('reservations.last_page', 1);
+        $response->assertJsonPath('reservations.total', 0);
+        $this->assertCount(0, $response->json('reservations.data'));
+    }
+
+    public function test_user_cannot_update_a_checked_in_reservation() : void
+    {
+        $user = User::factory()->create();
+        Sanctum::actingAs($user);
+        $dateTime = now()->addDays(1);
+        $reservation = $this->postJson('/api/reservations',
+        [
+            'reservation_date' => $dateTime->toDateString(),
+            'reservation_time' => $dateTime->format('H:i:s'),
+            'guest_count' => 3,
+        ]);
+        $reservation->assertCreated();
+        $reservationId = $reservation->json('reservation.id');
+        Reservation::where('id', $reservationId)->update(
+            [
+                'status' => 'Checked In'
+            ]
+        );
+        $response = $this->patchJson("/api/reservations/{$reservationId}",
+        [
+            'reservation_date' => $dateTime->toDateString(),
+            'reservation_time' => $dateTime->format('H:i:s'),
+            'guest_count' => 2
+        ]);
+        $response->assertConflict();
+        $this->assertDatabaseHas('reservations',
+        [
+            'id' => $reservationId,
+            'reservation_date' => $dateTime->toDateString(),
+            'reservation_time' => $dateTime->format('H:i:s'),
+            'guest_count' => 3,
+            'status' => 'Checked In'
+        ]);
+    }
+
+    public function test_user_cannot_update_a_completed_reservation() : void
+    {
+        $user = User::factory()->create();
+        Sanctum::actingAs($user);
+        $dateTime = now()->addDays(1);
+        $reservation = $this->postJson('/api/reservations',
+        [
+            'reservation_date' => $dateTime->toDateString(),
+            'reservation_time' => $dateTime->format('H:i:s'),
+            'guest_count' => 3,
+        ]);
+        $reservation->assertCreated();
+        $reservationId = $reservation->json('reservation.id');
+        Reservation::where('id', $reservationId)->update(
+            [
+                'status' => 'Completed'
+            ]
+        );
+        $response = $this->patchJson("/api/reservations/{$reservationId}",
+        [
+            'reservation_date' => $dateTime->toDateString(),
+            'reservation_time' => $dateTime->format('H:i:s'),
+            'guest_count' => 2
+        ]);
+        $response->assertConflict();
+        $this->assertDatabaseHas('reservations',
+        [
+            'id' => $reservationId,
+            'reservation_date' => $dateTime->toDateString(),
+            'reservation_time' => $dateTime->format('H:i:s'),
+            'guest_count' => 3,
+            'status' => 'Completed'
+        ]);
+    }
+
+ 
 }

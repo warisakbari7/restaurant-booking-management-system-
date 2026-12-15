@@ -6,6 +6,7 @@ use App\Models\Reservation;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Carbon;
+use Laravel\Sanctum\Sanctum;
 
 /**
  * @extends Factory<Reservation>
@@ -19,10 +20,9 @@ class ReservationFactory extends Factory
      */
     public function definition(): array
     {
-        $userId = User::first()->id;
+
         $dateTime = now()->addDay()->addHours(2);
         return [
-            'user_id' => $userId,
             'reservation_date' => $dateTime->toDateString(),
             'reservation_time' => $dateTime->format('H:i:s'),
             'guest_count' => fake()->numberBetween(1,8),

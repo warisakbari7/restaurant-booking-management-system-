@@ -8,12 +8,16 @@ Route::get('/user', function (Request $request) {
     return $request->user();
 })->middleware('auth:sanctum');
 
-Route::middleware('auth:sanctum')->post(
-    '/reservations',
-    [ReservationController::class, 'store']
-);
 
-Route::middleware('auth:sanctum')->get('/reservations', [ReservationController::class, 'index']);
-Route::middleware('auth:sanctum')->get('/reservations/{reservationId}', [ReservationController::class, 'show']);
-Route::middleware('auth:sanctum')->patch('/reservations/{reservationId}/cancel', [ReservationController::class, 'cancel']);
-Route::middleware('auth:sanctum')->patch('/reservations/{reservationId}', [ReservationController::class, 'update']);
+Route::middleware('auth:sanctum')->prefix('reservations')->group(function(){
+    Route::get('/', [ReservationController::class, 'index']);
+    Route::get('/{reservationId}', [ReservationController::class, 'show']);
+    Route::patch('/{reservationId}/cancel', [ReservationController::class, 'cancel']);
+    Route::patch('/{reservationId}', [ReservationController::class, 'update']);
+    Route::post('/', [ReservationController::class, 'store']);
+
+});
+
+Route::middleware(['auth:sanctum', 'role:Manager'])->get('/manager-test', function () {
+    return response()->json(['message' => 'Manager access granted']);
+});
