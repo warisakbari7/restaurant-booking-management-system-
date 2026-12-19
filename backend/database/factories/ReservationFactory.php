@@ -26,7 +26,7 @@ class ReservationFactory extends Factory
             'reservation_date' => $dateTime->toDateString(),
             'reservation_time' => $dateTime->format('H:i:s'),
             'guest_count' => fake()->numberBetween(1,8),
-            'status' => 'Pending'
+            'status' =>'Pending'
         ];
     }
 }

@@ -268,5 +268,28 @@
             
         }
 
+        public function updateReservationStatus(int $reservationId, string $newStatus)
+        {
+            $transitions = [
+                'Pending' => ['Confirmed', 'Cancelled',],
+                'Confirmed' => ['Checked In', 'Cancelled','No Show'],
+                'Checked In' => ['Completed'],
+                'Cancelled' => [],
+                'No Show' => [],
+                'Completed' => []
+            ];
+            return DB::transaction(function() use ($reservationId, $newStatus, $transitions){
+                $reservation = Reservation::whereKey($reservationId)->lockForUpdate()->firstOrFail();
+                $currentStatus = $reservation->status;
+                if(!in_array($newStatus, $transitions[$currentStatus] ?? []))
+                    throw new InvalidArgumentException("Invalid reservation status transition.");
+                
+                $reservation->status = $newStatus;
+                $reservation->save();
+                
+                return $reservation;
+            });
+        }
+
     }
 
