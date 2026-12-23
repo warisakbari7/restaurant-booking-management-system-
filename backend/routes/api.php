@@ -3,6 +3,7 @@
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Api\ReservationController;
+use App\Http\Controllers\Manager\ReservationController as ManagerReservationController;
 
 Route::get('/user', function (Request $request) {
     return $request->user();
@@ -18,6 +19,6 @@ Route::middleware('auth:sanctum')->prefix('reservations')->group(function(){
 
 });
 
-Route::middleware(['auth:sanctum', 'role:Manager'])->get('/manager-test', function () {
-    return response()->json(['message' => 'Manager access granted']);
+Route::middleware(['auth:sanctum', 'role:Manager,Admin'])->prefix('manager')->group(function(){
+    Route::patch('/reservations/{reservationId}/status', [ManagerReservationController::class, 'updateStatus']);    
 });
