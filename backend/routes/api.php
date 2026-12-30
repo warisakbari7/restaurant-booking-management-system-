@@ -12,6 +12,7 @@ Route::get('/user', function (Request $request) {
 })->middleware('auth:sanctum');
 
 
+
 Route::middleware('auth:sanctum')->prefix('reservations')->group(function(){
     Route::get('/', [ReservationController::class, 'index']);
     Route::get('/{reservationId}', [ReservationController::class, 'show']);
@@ -26,3 +27,5 @@ Route::middleware(['auth:sanctum', 'role:Manager,Admin'])->prefix('manager')->gr
 });
 
 Route::post('/register', [AuthController::class, 'register']);
+Route::post('/login', [AuthController::class, 'login']);
+Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth:sanctum');

@@ -85,7 +85,7 @@ class AuthApiTest extends TestCase
 
     public function test_customer_cannot_register_with_existing_phone_number(): void
     {
-        $password = fake()->password();
+        $password = fake()->password(8,20);
         $phone = '+4917612341' . (string) fake()->numberBetween(100,999);
          
         $response = $this->postJson('/api/register',
@@ -144,7 +144,7 @@ class AuthApiTest extends TestCase
 
     public function test_customer_cannot_register_with_invalid_email_and_phone(): void
     {
-        $password = fake()->password();
+        $password = fake()->password(8,20);
         $userCount = User::count();
         $response = $this->postJson('/api/register',
         [
@@ -164,7 +164,7 @@ class AuthApiTest extends TestCase
 
     public function test_customer_cannot_assign_themselves_an_admin_role(): void
     {
-        $password = fake()->password();
+        $password = fake()->password(8,20);
         $adminRoleId = Role::where('name', 'admin')->value('id');
         $response = $this->postJson('/api/register',
         [
@@ -205,6 +205,132 @@ class AuthApiTest extends TestCase
         $this->assertDatabaseHas('users',
         [
             'email' => $userEmail
+        ]);
+    }
+
+    public function test_customer_can_login_with_valid_credentials(): void
+    {
+        $password = fake()->password(8, 20);
+        $email = fake()->unique()->safeEmail();
+        $response = $this->postJson('/api/register',
+        [
+            'first_name' => fake()->firstName(),
+            'last_name' => fake()->lastName(),
+            'email' => $email,
+            'phone' => '+4917612341' . (string) fake()->numberBetween(100,999),
+            'password' => $password,
+            'password_confirmation' => $password
+        ]);
+        $response->assertCreated();
+        $user = $response->json('user');
+        $response = $this->postJson('/api/login',[
+            'email' => $email,
+            'password' => $password
+        ]);
+        $response->assertOk();
+        $this->assertEquals($email, $user['email']);
+        $response->assertJsonStructure([
+            'message',
+            'user' => ['id', 'first_name', 'last_name', 'email', 'phone', 'role'],
+            'token'
+        ]);
+    }
+
+    public function test_customer_cannot_login_with_incorrect_password(): void
+    {
+        $user = User::factory()->create();
+        $tokenCount = $user->tokens()->count();
+        $response = $this->postJson('/api/login',[
+            'email' => $user->email,
+            'password' => 'mypassword'
+        ]);
+        $response->assertUnauthorized();
+        $response->assertjson(['message' => 'Email or password is not correct']);
+        $this->assertEquals($tokenCount, $user->tokens()->count());
+    }
+
+    public function test_customer_cannot_login_with_nonexistent_email(): void
+    {
+        $response = $this->postJson('/api/login', [
+            'email' => fake()->unique()->safeEmail(),
+            'password' => fake()->password()
+        ]);
+        $response->assertUnauthorized();
+        $response->assertJson(['message' => 'Email or password is not correct']);
+        $response->assertJsonMissing(['token']);
+    }
+
+    public function test_customer_cannot_login_without_required_fields(): void
+    {
+        $response = $this->postJson('/api/login',[]);
+        $response->assertUnprocessable();
+        $response->assertJsonValidationErrors(['email', 'password']);
+        $response->assertJsonMissing(['token']);
+    }
+
+    public function test_customer_cannot_login_with_invalid_email_format(): void
+    {
+        $response = $this->postJson('/api/login',[
+            'email' => 'myinvalid.email',
+            'passowerd' => 'mypassword',
+            'passowr_confirmation' => 'mypassword'
+        ]);
+        $response->assertUnprocessable();
+        $response->assertJsonValidationErrors(['email']);
+        $response->assertJsonMissing(['token']);
+    }
+
+    public function test_customer_login_response_contains_correct_role(): void
+    {
+        $roleId = Role::where('name', 'Customer')->value('id');
+        $email = fake()->unique()->safeEmail();
+        $password = fake()->password(8,20);
+        $user = User::factory()->create([
+            'role_id' => $roleId,
+            'email' => $email,
+            'password' => $password,
+        ]);
+        $response = $this->postJson('/api/login',[
+            'email' => $email,
+            'password' => $password
+        ]);
+        $response->assertOk();
+        $role = $response->json('user.role');
+        $this->assertEquals('Customer', $role);
+    }
+
+    public function test_customer_can_logout_successfully(): void
+    {
+        $user = User::factory()->create();
+        $token = $user->createToken('auth_token');
+        $tokenPlainText = $token->plainTextToken;
+        $response = $this->withToken($tokenPlainText)->postJson('/api/logout');
+        $response->assertOk();
+        $response->assertJsonPath('message', 'User logged out.');
+        $this->assertDatabaseMissing('personal_access_tokens',[
+            'id' => $token->accessToken->id,
+        ]);
+    }
+
+    public function test_customer_cannot_logout_without_authentication(): void
+    {
+        $response = $this->postJson('/api/logout');
+        $response->assertUnauthorized();
+        $response->assertJsonMissing(['token']);
+    }
+
+    public function test_logout_revokes_only_current_access_token(): void
+    {
+        $user = User::factory()->create();
+        $firstToken = $user->createToken('first_auth_token');
+        $secondToken = $user->createToken('second_auth_token');
+        $response = $this->withToken($firstToken->plainTextToken)->postJson('/api/logout');
+        $response->assertOk();
+        $this->assertDatabaseMissing('personal_access_tokens',[
+            'id' => $firstToken->accessToken->id,
+        ]);
+        $this->assertDatabaseHas('personal_access_tokens', [
+            'id' => $secondToken->accessToken->id
         ]);
     }
 }
